@@ -102,7 +102,14 @@ el('undoForm').onsubmit = async event => {
     el('error').textContent = 'İşlem kaydedilemedi. Lütfen tekrar dene.';
   }
 };
-el('openBook').onclick = () => {el('cover').hidden=true; el('book').hidden=false; render();};
+el('openBook').onclick = () => {
+  el('cover').hidden = true; el('book').hidden = false; render();
+  window.scrollTo(0, 0); el('toCover').focus({preventScroll:true});
+};
+el('toCover').onclick = () => {
+  el('book').hidden = true; el('cover').hidden = false;
+  window.scrollTo(0, 0); el('openBook').focus({preventScroll:true});
+};
 document.querySelectorAll('[data-filter]').forEach(button => button.onclick = () => {
   filter = button.dataset.filter;
   document.querySelectorAll('[data-filter]').forEach(item=>item.setAttribute('aria-pressed',String(item===button)));
