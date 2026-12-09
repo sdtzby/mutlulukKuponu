@@ -1,4 +1,27 @@
 const titles = ['Yatakta Kahvaltı','Bugün Kraliçesin','Masaj Zamanı','Sinema Gecesi','Dile Benden Dileğini','Bugün Mutfak Benim','Haklısın Aşkım','Romantik Akşam Yemeği','Bugün Nazını Çekme Günü','Sınırsız Sarılma','Kahve Bahane','Bugün Senin Günün','Gece Sohbeti','Sana Bir Mektubum Var','Beş Güzel Sebep','Nostalji Gecesi','Tatlı Bir Kaçamak','Minik Bir Macera','Bütün Dikkatim Sende','Tekrar Kullanma Hakkı','Kuralları Sen Belirle!'];
+const notes = [
+  "Sabah sen biraz daha uyu. Çayı ben koyarım.",
+  "Bugün tek işin, canının ne istediğine karar vermek.",
+  "Başını omzuma bırak, biraz soluklanalım.",
+  "Filmi sen seç boncuğum. En güzel koltuk senin yanın.",
+  "İçinden geçen o küçük dileği kulağıma söyle.",
+  "Bu akşam mutfaktan sesler gelirse bil ki senin için.",
+  "Peki boncuk gözlüm, bu sefer son söz senin.",
+  "Masada iki tabak, karşımda sen. En sevdiğim akşam.",
+  "Biraz nazlan bakalım, yüzünü güldürmenin yolunu bulurum.",
+  "Kollarımın arasında sana hep yer var.",
+  "Kahveyi nasıl sevdiğini biliyorum. Sen de yanıma gel yeter.",
+  "Bugün takvimi kapatalım. Günü senin istediğin gibi yazalım.",
+  "Uykumuz gelene kadar, aklına ne düşerse anlat.",
+  "Bazı sözler el yazımla sana daha çok yakışıyor.",
+  "Beşini bugün söylerim. Kalanlarını bir ömür anlatırım.",
+  "Eski bir fotoğraf seç. O günkü bizi merak ettim.",
+  "Canının çektiği şeyi söyle. Birlikte ilk lokmayı paylaşalım.",
+  "Yolunu bilmediğimiz bir sokağı birlikte bulalım.",
+  "Telefonu bir kenara bıraktım. Anlat boncuğum, dinliyorum.",
+  "Bir daha yaşayalım dediğin anı seç. Ben de oradayım.",
+  "Bu biletin satırlarını sana bıraktım, boncuk gözlüm."
+];
 const el = id => document.getElementById(id);
 const art = id => './assets/' + String(id).padStart(2,'0') + '.png';
 const key = 'sedat.mutluluk.v1';
@@ -20,16 +43,20 @@ function render() {
   const used = read();
   const total = Object.keys(used).length;
   el('count').textContent = (21-total) + ' kupon hazır · ' + total + ' kupon kullanıldı';
+  el('surprise').disabled = total === titles.length;
   el('cards').replaceChildren();
   titles.forEach((title,index) => {
     const id = index+1, entry = used[id];
     if ((filter==='used' && !entry) || (filter==='ready' && entry)) return;
     const button = document.createElement('button');
-    button.className = 'card';
+    button.className = entry ? 'card usedCard' : 'card';
     const img = new Image(); img.src = art(id); img.alt = title; img.loading = 'lazy';
     const status = document.createElement('span');
     status.textContent = (id===21?'Joker':'Kupon '+id) + ' · ' + (entry?'Kullanıldı · '+date(entry.at):'Kullanıma hazır');
-    button.append(img,status); button.onclick = () => openTicket(id);
+    const mount = document.createElement('div');
+    mount.className = 'cardMount';
+    mount.append(img);
+    button.append(mount,status); button.onclick = () => openTicket(id);
     el('cards').append(button);
   });
   el('empty').hidden = !!el('cards').childElementCount;
@@ -39,6 +66,13 @@ function openTicket(id) {
   const used = read(), entry = used[id];
   el('ticket').src = art(id); el('ticket').alt = titles[id-1];
   el('title').textContent = titles[id-1];
+  el('note').textContent = notes[id-1];
+  el('folio').textContent = id === 21 ? 'Joker · 21 / 21' : 'Bilet ' + String(id).padStart(2,'0') + ' / 21';
+  const siblings = albumIds();
+  const position = siblings.indexOf(id);
+  el('prev').disabled = position < 1;
+  el('next').disabled = position < 0 || position === siblings.length - 1;
+  el('detail').scrollTop = 0;
   el('error').textContent = ''; el('wish').value = '';
   el('undoPanel').hidden = !entry;
   el('undoPanel').open = false;
@@ -51,7 +85,7 @@ function openTicket(id) {
   const blocked = id===20 && !el('repeat').length;
   el('info').textContent = entry ? date(entry.at)+' tarihinde kullanıldı.' + (entry.wish?'\nDileğin: '+entry.wish:'') + (entry.target?'\nYeniden seçtiğin kupon: '+titles[entry.target-1]:'') : blocked?'Önce başka bir kupon kullan. Sonra burada onu yeniden seçebilirsin.':'';
   el('useForm').hidden = !!entry || blocked;
-  el('redeem').textContent = 'Kuponu kullan';
+  el('redeem').textContent = 'Bu bileti kullan';
   if (!el('detail').open) el('detail').showModal();
 }
 el('useForm').onsubmit = async event => {
@@ -101,6 +135,25 @@ el('undoForm').onsubmit = async event => {
   } catch {
     el('error').textContent = 'İşlem kaydedilemedi. Lütfen tekrar dene.';
   }
+};
+function albumIds() {
+  const used = read();
+  return titles.map((_, i) => i + 1).filter(id =>
+    filter === 'all' || (filter === 'used' ? !!used[id] : !used[id]));
+}
+function turnPage(step) {
+  const ids = albumIds();
+  const target = ids[ids.indexOf(selected) + step];
+  if (target) openTicket(target);
+}
+el('prev').onclick = () => turnPage(-1);
+el('next').onclick = () => turnPage(1);
+el('surprise').onclick = () => {
+  const used = read();
+  const ready = titles.map((_, i) => i + 1).filter(id => !used[id] && (id !== 20 || Object.keys(used).length > 0));
+  if (!ready.length) return;
+  if (filter === 'used') document.querySelector('[data-filter="ready"]').click();
+  openTicket(ready[Math.floor(Math.random() * ready.length)]);
 };
 el('openBook').onclick = () => {
   el('cover').hidden = true; el('book').hidden = false; render();

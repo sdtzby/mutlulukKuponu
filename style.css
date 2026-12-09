@@ -20,3 +20,17 @@ main{max-width:1190px;padding:clamp(18px,4vw,55px) clamp(12px,4vw,50px) 60px}
 @media(max-width:760px){#cover{display:flex;flex-direction:column;align-items:stretch;gap:24px}.portrait{width:min(100%,410px);align-self:center}.covertext{width:100%}.covertext h1{font-size:clamp(43px,9vw,62px)}.letter{font-size:17px}.signature{margin:12px 0 19px}#cards{grid-template-columns:repeat(2,minmax(0,1fr));max-width:none}}
 @media(max-width:525px){#cards{grid-template-columns:1fr}#cover{padding:28px 24px 30px}.portrait{width:95%}header{font-size:18px}#book{padding:27px 18px}nav{gap:4px}nav button{padding:8px 12px}}
 @media(prefers-reduced-motion:no-preference){.portrait{animation:unfold .65s ease-out}dialog[open]{animation:appear .18s ease-out}@keyframes unfold{from{opacity:.3;transform:translateY(12px) rotate(-1deg)}to{opacity:1;transform:rotate(2deg)}}@keyframes appear{from{opacity:.4;transform:translateY(8px)}to{opacity:1;transform:none}}}
+
+.albumIntro{display:flex;align-items:center;justify-content:space-between;gap:18px}.albumIntro h1{margin-top:0}.albumLetter,.loveNote{font:italic 20px/1.45 Georgia,serif;color:#70364a}.albumLetter{margin:0}.albumIntro button{white-space:nowrap;background:#35546a;color:#fff9ed}.albumIntro button span{font-size:1.25em;margin-right:4px}
+#count{color:#69585a;font-size:14px;margin-top:24px}#book nav{border-bottom:1px solid #dfcdb8;padding-bottom:16px;flex-wrap:wrap}
+#cards .card{background:#fbf3e4;border:1px solid #d9cbb5;overflow:hidden;border-radius:4px 4px 13px 13px;box-shadow:0 3px 8px #49341e12}
+.cardMount,.ticketMount{background-color:#e4ddd2;background-image:repeating-linear-gradient(45deg,transparent 0 5px,#ffffff22 5px 6px);padding:16px 15px;position:relative}
+.card:nth-child(3n+2) .cardMount{background-color:#dbe4e7}.card:nth-child(3n) .cardMount{background-color:#e9d5d7}
+.cardMount:after,.ticketMount:after{content:"";position:absolute;left:40%;top:7px;width:21%;height:13px;background:#e2c89db5;transform:rotate(-5deg);pointer-events:none}
+#cards .card span{margin:0;padding:12px 34px 12px 15px;position:relative;border-top:1px dashed #c7ad94}#cards .card span:after{content:'↗';position:absolute;right:14px}.usedCard span{color:#435b51}
+#detail{width:min(94vw,485px);padding:0;border-radius:16px;box-shadow:0 22px 85px #23121c66}
+.modalBar,.turnPage{display:flex;align-items:center;justify-content:space-between}.modalBar{background:#702139;color:#fff6e6;padding:8px 18px;font-size:13px;letter-spacing:.09em}.modalBar form{margin:0}.modalBar .close{color:white;background:transparent;width:44px;height:44px;font-weight:400}
+.ticketMount{background-color:#dbe4e7;padding:22px max(22px,7%)}.ticketMount:after{top:13px}.ticketMount img{max-height:33dvh;object-fit:contain;filter:drop-shadow(0 3px 3px #48382828)}
+.modalBody{padding:0 22px 16px}.modalBody h2{font-weight:normal;font-size:30px;margin-bottom:4px}.loveNote{font-size:17px;margin:8px 0 13px}.modalBody #info:empty{display:none}.modalBody #redeem{width:100%}.turnPage{border-top:1px dashed #c2ab90;padding:4px 10px;color:#a1566b}.turnPage button{background:transparent;color:var(--wine);min-height:44px;font-size:14px}.turnPage button:disabled{opacity:.35}
+@media(max-width:650px){.albumIntro{align-items:flex-start;flex-direction:column;gap:12px}#book nav button{font-size:13px;padding:8px 10px}#book h1{margin-top:0}.albumLetter{font-size:18px}}
+@media(prefers-reduced-motion:no-preference){.cardMount img{transition:transform .2s ease}.card:hover img,.card:focus-visible img{transform:translateY(-3px) rotate(-1deg)}}
